@@ -1,132 +1,194 @@
-0.3.0
------
+## 0.3.0
 
-Version 0.3.0 is essentially a re-write. While most of the functionality remains the same, class APIs and event mechanisms do change.
+Version 0.3.0 is essentially a re-write. While most of the functionality remains the same, class APIs and event mechanisms went through extensive change.
 
 This version introduces a number of new concepts:
 
-- *Ad-hoc* entities, primarily for dealing with entity attributes.
+- First and foremost, removes [flock](https://github.com/danstocker/flock) as a dependency. Events are no longer associated with entity paths, but entity keys, side-stepping the costly and non-forward compatible conversions from event paths to entity keys. Events are triggered on the now `Evented` keys rather than cache paths.
 - Appending nodes, a concept that was absent in *flock*, but has been frequently used in the data binding mechanism of applications relying on bookworm. Appending means changing more than one child nodes of a specific entity, most frequently used in updating collections.
-- Events are no longer associated with entity paths, but entity keys, side-stepping the costly and non-forward compatible conversions from event paths to entity keys. As a result of this, [flock]() is no longer a dependency. Events are triggered on the now `Evented` keys rather than cache paths.
+- The entity config container (`bookworm.config`) changes its structure to be more descriptive, flexible, and self-consistent. 
+- *Ad-hoc* entities, primarily for dealing with entity attributes.
 
 Version 0.3.0 also clears up binding terminology. Bindings that are triggered when any child entity changes are prefixed with "Content" ("...ContentAccess", "...ContentChange", "...ContentAppend"). Bindings that trigger *only* when the specified entity was replaced, have no prefix ("...Access", "...Change", "...Append").
 
 ### API changes
 
-- Removed:
-    - `String`
-        - `.toEntity()`
-    - `Array`
-        - `.toEntity()`
-    - `Document`
-        - `.getDocumentAttribute()`
-    - `DocumentKey`
-        - `.getAttributePath()`
-        - `.getConfigPath()`
-    - `Entity`
-        - `.unsetKey()`
-    - `EntityBound`
-        - `.isBound()`
-        - `.bindToEntity()`
-        - `.bindToEntityNode()`
-        - `.unbindFromEntity()`
-        - `.bindToEntityNodeChange()`
-        - `.bindToEntityBeforeChange()`
-        - `.bindToEntityNodeBeforeChange()`
-        - `.unbindFromEntityChange()`
-        - `.bindToEntityNodeAccess()`
-- Added:
-    - `Document`
-        - `.getFieldsEntity()`
-    - `Entity`
-        - `.getAttribute()`
-        - `.appendNode()`
-        - `.unsetNode()`
-    - `EntityKey`
-        - `.getConfigKey()`
-        - `.toEntity()`
-    - `EntityBound`
-        - `.bindToEntityContentAccess()`
-        - `.unbindFromEntityContentAccess()`
-        - `.bindToEntityContentChange()`
-        - `.unbindFromEntityContentChange()`
-        - `.bindToFieldChange()`
-        - `.unbindFromFieldChange()`
-        - `.bindToEntityContentAppend()`
-        - `.unbindFromEntityContentAppend()`
-        - `.bindToEntityAppend()`
-        - `.unbindFromEntityAppend()`
+Added:
+
+- `EntityChangeEvent`
+- `EntityKey`
+	- `EntityKey` to `Entity` conversion
+	- `EntityKey.getAttributeKey()`
+	- `String.prototype.toEntityKey()`
+	- `Array.prototype.toEntityKey()`
+- `DocumentKey`
+	- `DocumentKey.getConfigKey()`
+- `FieldKey`
+	- `FieldKey.getConfigKey()`
+	- `FieldKey.getItemType()`
+	- `FieldKey.getItemIdType()`
+- `Entity`
+	- `Entity.getParentEntity()`
+	- `Entity.getAttribute()`
+	- `Entity.appendNode()`
+	- `Entity.unsetNode()`
+- `Document`
+	- `Document.getFieldsEntity()`
+	- `Entity` to `Document` surrogate
+- `Field`
+	- `Field.getValueEntity()`
+	- `Field.toString()`
+	- `Entity` to `Field` surrogate
+- `Item`
+	- `Entity` to `Item` surrogate
+- `EntityBound`
+	- `EntityBound.bindToEntityContent()`
+	- `EntityBound.unbindFromEntityContent()`
+	- `EntityBound.bindToEntityContentChange()`
+	- `EntityBound.unbindFromEntityContentChange()`
+	- `EntityBound.bindToEntityContentAccess()`
+	- `EntityBound.unbindFromEntityContentAccess()`
+	- `EntityBound.bindToFieldChange()`
+	- `EntityBound.unbindFromFieldChange()`
+
+Removed:
+
+- `EntityKey`
+	- `EntityKey.toString()`
+- `DocumentKey`
+	- `DocumentKey.getAttributePath()`
+	- `DocumentKey.getConfigPath()`
+	- `EntityKey` to `DocumentKey` surrogate
+	- `Path` to `DocumentKey` conversion
+- `FieldKey`
+	- `FieldKey.getAttributePath()`
+	- `FieldKey.getValuePath()`
+	- `FieldKey.getConfigPath()`
+	- `EntityKey` to `FieldKey` surrogate
+	- `Path` to `FieldKey` conversion
+- `ItemKey`
+	- `ItemKey.getItemType()`
+	- `EntityKey` to `ItemKey` surrogate
+- `ReferenceItemKey`
+	- `EntityKey` to `ReferenceItemKey` surrogate
+- `Document`
+	- `Document.getDocumentAttribute()`
+- `Field`
+	- `Field.getAttribute()`
+	- `Field.getSilentAttribute()`
+	- `Field.setAttribute()`
+- `EntityBound`
+	- `EntityBound.isBound()`
+	- `EntityBound.bindToEntityNode()`
+	- `EntityBound.bindToEntityNodeChange()`
+	- `EntityBound.bindToEntityBeforeChange()`
+	- `EntityBound.bindToEntityNodeBeforeChange()`
+	- `EntityBound.bindToEntityNodeAccess()`
+
+Changes:
+
+- `EntityBound.bindToEntity()`
+- `EntityBound.bindToEntityChange()`
+- `EntityBound.bindToEntityAccess()`
+- `EntityBound.unbindFromEntity()`
+- `EntityBound.unbindFromEntityChange()`
+- `EntityBound.unbindFromEntityAccess()`
 
 ### Migrating from version 0.2
 
-Some aspects of the migration process is as simple as renaming method names, in other places some refactoring is needed.
+#### Renames
 
-**Renames**
+Some aspects of the migration process is as simple as renaming methods.
 
-- `.bindToEntityAccess()` -> `.bindToEntityContentAccess()`
-- `.bindToEntityNodeAccess()` -> `.bindToEntityAccess()`
-- `.bindToEntityChange()` -> `.bindToEntityContentChange()`
-- `.bindToEntityNodeChange()` -> `.bindToEntityChange()`
+- `bindToEntity` to `bindToEntityContent`
+- `bindToEntityChange` to `bindToEntityContentChange`
+- `bindToEntityAccess` to `bindToEntityContentAccess`
+- `unbindFromEntity` to `bindToEntityContent`
+- `unbindFromEntityChange` to `bindToEntityContentChange`
+- `unbindFromEntityAccess` to `bindToEntityContentAccess`
+- `bindToEntityNode` to `bindToEntity`
+- `bindToEntityNodeChange` to `bindToEntityChange`
+- `bindToEntityNodeAccess` to `bindToEntityAccess`
+- `flock.ChangeEvent` to `bookworm.EntityChangeEvent`
+- `flock.ChangeEvent.EVENT_CHACHE_CHANGE` to `bookworm.Entities.EVENT_ENTITY_CHANGE`
+- `flock.AccessEvent.EVENT_CHACHE_ACCESS` to `bookworm.Entities.EVENT_ENTITY_ACCESS`
+- `.afterValue` to `.afterNode`
+- `.beforeValue` to `.beforeNode`
+- `bookworm.entities.eventSpace` to `bookworm.entityEventSpace`
+- `bookworm.entities.subscribeTo` to `bookworm.entityEventSpace.subscribeTo`
+- `bookworm.entities.delegateSubscriptionTo` to `bookworm.entityEventSpace.delegateSubscriptionTo` 
 
-**Refactoring**
+#### Refactoring
 
-- `.bindToEntityBeforeChange()` & `.bindToEntityAfterChange()`:
-    - `.bindToEntityContentChange()` when a *single node* changes
-    - `.bindToEntityContentAppend()` when *multiple children of a single node* changes
-    - `.bindToFieldChange()` when a field or whole parent document changes
-- `.bindToEntityNodeBeforeChange()` & `.bindToEntityNodeAfterChange()`:
-    - `.bindToEntityChange()` when a *single node* changes
-    - `.bindToEntityAppend()` when *multiple children of a single node* changes
-    - `.bindToFieldChange()` when a field or whole parent document changes
-- `.isBound()`:
-    Re-binding to the same key / method / event combination has no effect, therefore testing whether the instance is bound to anything is pointless.
-- `.bindToEntity()` & `.bindToEntityNode()` & `.unbindFromEntity()`:
-    Binding to custom events is no longer supported by `EntityBound`. To subscribe to custom entity events, use the subscription API on `bookworm.entityEventSpace`.
-- `.unbindFromEntityAccess()`:
-    Unbinding from all access events is no longer supported. Use `.unbindAll()` or unbind from the specific event / key / method combination.
-- `.unbindFromEntityChange()`:
-    Unbinding from all change events is no longer supported. Use `.unbindAll()` or unbind from the specific event / key / method combination.
+**Methods**
 
-0.2.6 - 0.2.8
--------------
+
+**Events**
+
+
+**Key conversion**
+
+- Replace calls to `String.toEntityKey()` with conversion to suitable key type. Eg. `’foo/bar’.toDocumentKey()`.
+- Expect to-key conversions to return undefined when the key’s components are invalid (`undefined`). Eg. `[‘foo’, undefined].toDocumentKey() // = undefined`.
+
+**Config**
+
+Document and field attributes are now stored separately. Descriptors for both documents and fields are documents themselves, bringing all the functional and structural implications. Field descriptor documents introduce the (meta-)fields `fieldType`, `itemType`, and `itemIdType`. What previously looked like
+
+    document: {
+        document: {
+            user: {
+                name : ‘string’,
+								emails: ‘collection’
+            }
+				}
+		}
+
+will now look like:
+
+    document: {
+        field: {
+            ‘user/name’: { fieldType : ‘string’ },
+						‘user/emails’: {
+								fieldType: ‘collection’,
+								itemType: ‘string’
+            }
+				}
+		}
+
+## 0.2.6 - 0.2.8
 
 Updates dependencies
 
-0.2.5
------
+## 0.2.5
 
 - Updates evan & sntls
 - Makes sure entity paths are made up of strings.
 
-0.2.4
------
+## 0.2.4
 
 - Extends `CollectionField` API
     - `.getItemKeyByValue()`
     - `.getItemByValue()`
 - Various improvements & fixes
 
-0.2.3
------
+## 0.2.3
 
 Adds binding methods for `before-change` events.
 
 - `EntityBound.bindToEntityBeforeChange()`
 - `EntityBound.bindToEntityNodeBeforeChange()`
 
-0.2.2
------
+## 0.2.2
 
 Adds troop 0.8.0 as optional dependency.
 
-0.2.1
------
+## 0.2.1
 
 - Adds `Field.getSilentAttribute()` and `Field.getSilentValue()`.
 - Various improvements and fixes
 
-0.2.0
------
+## 0.2.0
 
 Breaking changes:
 
@@ -145,12 +207,10 @@ Other changes:
 - Adds documentation including reference and readme.
 - Various fixes and improvements.
 
-0.1.1
------
+## 0.1.1
 
 Fixes NPM build. Identical to version 0.1.0.
 
-0.1.0
------
+## 0.1.0
 
 First release.
