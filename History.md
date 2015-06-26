@@ -6,7 +6,7 @@ This version introduces a number of new concepts:
 
 - First and foremost, removes [flock](https://github.com/danstocker/flock) as a dependency. Events are no longer associated with entity paths, but entity keys, side-stepping the costly and non-forward compatible conversions from event paths to entity keys. Events are triggered on the now `Evented` keys rather than cache paths.
 - Appending nodes, a concept that was absent in *flock*, but has been frequently used in the data binding mechanism of applications relying on bookworm. Appending means changing more than one child nodes of a specific entity, most frequently used in updating collections.
-- The entity config container (`bookworm.config`) changes its structure to be more descriptive, flexible, and self-consistent. 
+- The entity config container (`bookworm.config`) changes its structure to be more descriptive, flexible, and self-consistent.
 - *Ad-hoc* entities, primarily for dealing with entity attributes.
 
 Version 0.3.0 also clears up binding terminology. Bindings that are triggered when any child entity changes are prefixed with "Content" ("...ContentAccess", "...ContentChange", "...ContentAppend"). Bindings that trigger *only* when the specified entity was replaced, have no prefix ("...Access", "...Change", "...Append").
@@ -21,6 +21,7 @@ Added:
 	- `EntityKey.getAttributeKey()`
 	- `String.prototype.toEntityKey()`
 	- `Array.prototype.toEntityKey()`
+- `AttributeKey`
 - `DocumentKey`
 	- `DocumentKey.getConfigKey()`
 - `FieldKey`
@@ -116,15 +117,13 @@ Some aspects of the migration process is as simple as renaming methods.
 - `.beforeValue` to `.beforeNode`
 - `bookworm.entities.eventSpace` to `bookworm.entityEventSpace`
 - `bookworm.entities.subscribeTo` to `bookworm.entityEventSpace.subscribeTo`
-- `bookworm.entities.delegateSubscriptionTo` to `bookworm.entityEventSpace.delegateSubscriptionTo` 
+- `bookworm.entities.delegateSubscriptionTo` to `bookworm.entityEventSpace.delegateSubscriptionTo`
 
 #### Refactoring
 
-**Methods**
-
-
 **Events**
 
+With the departure of flock, `flock.ChangeEvent` and `flock.AccessEvent` events have been replaced by `bookworm.EntityChangeEvent` and `evan.Event` events respectively. `EntityChangeEvent` instances carry `.beforeNode` and `.afterNode` instead of `.beforeValue` and `.afterValue`.
 
 **Key conversion**
 
